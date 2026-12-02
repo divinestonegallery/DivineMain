@@ -8,7 +8,7 @@ const THUMB_COUNT = 4;
 const SPEC_COUNT = 6;
 const DESCRIPTION_LINES = 3;
 const ACCORDION_COUNT = 3;
-const RELATED_COUNT = 3;
+const RELATED_COUNT = 4;
 
 export function ProductDetailSkeleton() {
   return (

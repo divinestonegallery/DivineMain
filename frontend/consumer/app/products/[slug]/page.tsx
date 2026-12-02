@@ -141,7 +141,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
     notFound();
   }
 
-  const related = await getRelatedPublicCatalogItems(product).catch((reason) => {
+  const related = await getRelatedPublicCatalogItems(product, 4).catch((reason) => {
     console.error("Related product API request failed:", reason);
     return [];
   });
@@ -278,7 +278,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
               {related.map((item: CatalogItem) => (
                 <article key={item.id} className={styles.relatedCard}>
                   <Link className={styles.relatedImage} href={`/products/${item.slug}`}>
-                    <ProtectedImage src={item.image} alt={item.imageAlt} fill sizes="(max-width: 680px) 50vw, 33vw" unoptimized={/^https?:\/\//i.test(item.image)} fallback={<span className={styles.relatedImageFallback} role="img" aria-label={`${item.name} image unavailable`}>Image coming soon</span>} />
+                    <ProtectedImage src={item.image} alt={item.imageAlt} fill sizes="(max-width: 767px) 50vw, (max-width: 1279px) 33vw, 25vw" unoptimized={/^https?:\/\//i.test(item.image)} fallback={<span className={styles.relatedImageFallback} role="img" aria-label={`${item.name} image unavailable`}>Image coming soon</span>} />
                   </Link>
                   <div className={styles.relatedContent}>
                     <span className={styles.relatedCategory}>{item.category}</span>
