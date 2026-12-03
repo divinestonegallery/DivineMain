@@ -2,6 +2,7 @@ from django.conf import settings
 
 from app.accounts.repositories.customer_repository import CustomerRepository
 from app.accounts.services.clerk_client import ClerkClient
+from app.leads.services.provisioning import ensure_default_sales_membership
 
 
 class StaffService:
@@ -47,7 +48,7 @@ class StaffService:
         if removing_last_admin:
             return 'At least one active administrator is required.', None
 
-        if 'role' in data and data['role'] != current['role']:
+        if 'role' in data and data['role'] != current['role'] and current.get('clerk_user_id'):
             if not ClerkClient.is_configured():
                 return 'Clerk secret key is not configured.', None
             error, _ = ClerkClient.update_user_public_metadata(
@@ -57,4 +58,5 @@ class StaffService:
             if error:
                 return error, None
         updated = CustomerRepository.update_staff(customer_id, data)
+        ensure_default_sales_membership(customer_id)
         return None, updated
