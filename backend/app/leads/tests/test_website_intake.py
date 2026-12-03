@@ -49,6 +49,23 @@ class WebsiteIntakeTests(TestCase):
         self.assertEqual(message.lead_id, lead.id)
         self.assertEqual(message.email, 'meera@example.com')
 
+    def test_optional_campaign_fields_on_both_enquiry_types(self):
+        campaign = dict(utm_source='google', utm_medium='cpc', utm_campaign='marble',
+                        utm_term='ganesh statue', utm_content='creative-2')
+        for endpoint, fields in [('message', {'message': 'Please confirm sizes.'}),
+                                 ('customize', {'city': 'Jaipur', 'description': 'Marble statue'})]:
+            for case, tags in [('tagged', campaign), ('untagged', {}),
+                               ('mixed', {'utm_source': 'google', 'utm_term': [], 'landing_path': '//example.test/private'})]:
+                with self.subTest(endpoint=endpoint, case=case):
+                    email = f'{endpoint}-{case}@example.test'
+                    payload = dict(fields, **tags, name='Buyer', email=email)
+                    response = self.client.post('/api/v1/contact/' + endpoint, payload, format='json')
+                    self.assertEqual(response.status_code, 201, response.content)
+                    lead = Lead.objects.get(email=email)
+                    self.assertEqual(lead.landing_path, '')
+                    for key in campaign:
+                        self.assertEqual(getattr(lead, key), tags.get(key) or '')
+
     def test_phone_only_contact_is_normalized(self):
         response = self.post_contact(email='', phone='+91 98450 11111')
         self.assertEqual(response.status_code, 201, response.content)

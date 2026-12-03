@@ -373,7 +373,12 @@ LOGGING = {
             'style': '{',
         },
     },
-    'handlers': {'console': {'class': 'logging.StreamHandler', 'formatter': 'structured'}},
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler', 'formatter': 'structured'},
+        'discard': {'class': 'logging.NullHandler'},
+    },
+    # runserver formats the raw request line (including its query) before logging.
+    'loggers': {'django.server': {'handlers': ['discard'], 'propagate': False}},
     'root': {'handlers': ['console'], 'level': os.getenv('LOG_LEVEL', 'INFO')},
 }
 

@@ -240,6 +240,7 @@ class LeadConstraintTests(LeadApiTestCase):
     def test_source_and_external_id_are_unique_when_present(self):
         shared = {
             'name': 'External Buyer',
+            'email': 'external@example.com',
             'summary': 'Imported later',
             'source': 'manual',
             'external_id': 'provider-1',
@@ -248,7 +249,7 @@ class LeadConstraintTests(LeadApiTestCase):
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
                 Lead.objects.create(**shared)
-        Lead.objects.create(name='Blank One', summary='No external id', external_id=None)
-        Lead.objects.create(name='Blank Two', summary='No external id', external_id=None)
+        Lead.objects.create(name='Blank One', summary='No external id', phone='9845000099', external_id=None)
+        Lead.objects.create(name='Blank Two', summary='No external id', phone='9845000099', external_id=None)
         self.assertEqual(Lead.objects.filter(external_id__isnull=True).count(), 2)
         self.assertFalse(StaffGroupPermission.objects.filter(code='leads.view_all', group__code='sales').exists())
