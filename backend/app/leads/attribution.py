@@ -1,11 +1,10 @@
-import re
-
+from django.core.validators import RegexValidator
 from rest_framework import serializers
 
 from app.leads.constants import CONTACT_TOUCHPOINTS, TOUCHPOINT_CUSTOM
 
 
-_UTM_PATTERN = re.compile(r'^[\w.\- ]{1,120}$')
+_UTM_LABEL = RegexValidator(r'^[\w.\- ]{1,120}$')
 _FORBIDDEN_INTAKE_FIELDS = {
     'assigned_to',
     'created_by',
@@ -18,23 +17,24 @@ _FORBIDDEN_INTAKE_FIELDS = {
 }
 
 
-def clean_utm(value):
-    if value in (None, ''):
-        return ''
-    cleaned = str(value).strip()
-    if not cleaned:
-        return ''
-    if not _UTM_PATTERN.match(cleaned):
-        raise serializers.ValidationError('Use a short campaign label without links or line breaks.')
-    return cleaned
+class OptionalCampaignField(serializers.CharField):
+    """Malformed optional metadata must never reject an otherwise valid enquiry."""
+
+    def run_validation(self, data=serializers.empty):
+        if data is not serializers.empty and not isinstance(data, str):
+            return ''
+        try:
+            return super().run_validation(data)
+        except serializers.ValidationError:
+            return ''
 
 
 def clean_landing_path(value):
     if value in (None, ''):
         return ''
     cleaned = str(value).strip().split('?', 1)[0].split('#', 1)[0]
-    if not cleaned.startswith('/') or '://' in cleaned or '\\' in cleaned or any(char.isspace() for char in cleaned):
-        raise serializers.ValidationError('Use a path on this website.')
+    if not cleaned.startswith('/') or cleaned.startswith('//') or '://' in cleaned or '\\' in cleaned or any(char.isspace() for char in cleaned):
+        return ''
     return cleaned[:200]
 
 
@@ -46,30 +46,15 @@ def reject_privileged_intake_fields(initial_data):
 
 class WebsiteAttributionSerializer(serializers.Serializer):
     submission_id = serializers.UUIDField(required=False, allow_null=True)
-    landing_path = serializers.CharField(max_length=200, required=False, allow_blank=True)
-    utm_source = serializers.CharField(max_length=120, required=False, allow_blank=True)
-    utm_medium = serializers.CharField(max_length=120, required=False, allow_blank=True)
-    utm_campaign = serializers.CharField(max_length=120, required=False, allow_blank=True)
-    utm_term = serializers.CharField(max_length=120, required=False, allow_blank=True)
-    utm_content = serializers.CharField(max_length=120, required=False, allow_blank=True)
+    landing_path = OptionalCampaignField(max_length=200, required=False, allow_blank=True)
+    utm_source = OptionalCampaignField(validators=[_UTM_LABEL], required=False, allow_blank=True)
+    utm_medium = OptionalCampaignField(validators=[_UTM_LABEL], required=False, allow_blank=True)
+    utm_campaign = OptionalCampaignField(validators=[_UTM_LABEL], required=False, allow_blank=True)
+    utm_term = OptionalCampaignField(validators=[_UTM_LABEL], required=False, allow_blank=True)
+    utm_content = OptionalCampaignField(validators=[_UTM_LABEL], required=False, allow_blank=True)
 
     def validate_landing_path(self, value):
         return clean_landing_path(value)
-
-    def validate_utm_source(self, value):
-        return clean_utm(value)
-
-    def validate_utm_medium(self, value):
-        return clean_utm(value)
-
-    def validate_utm_campaign(self, value):
-        return clean_utm(value)
-
-    def validate_utm_term(self, value):
-        return clean_utm(value)
-
-    def validate_utm_content(self, value):
-        return clean_utm(value)
 
     def validate(self, attrs):
         reject_privileged_intake_fields(self.initial_data)

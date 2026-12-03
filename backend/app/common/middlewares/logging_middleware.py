@@ -19,17 +19,13 @@ class ObservabilityMiddleware:
     def __call__(self, request):
         request_id = uuid.uuid4()
         request.request_id = request_id
-        exception_type = ''
-        exception_message = ''
         token = request_id_var.set(str(request_id))
 
         try:
             try:
                 response = self.get_response(request)
             except Exception as exc:
-                exception_type = exc.__class__.__name__
-                exception_message = str(exc)[:1000]
-                self._write_error(request, request_id, 500, exception_type, exception_message)
+                self._write_error(request, request_id, 500, exc.__class__.__name__, 'Unhandled request error')
                 raise
 
             response['X-Request-ID'] = str(request_id)
@@ -61,8 +57,8 @@ class ObservabilityMiddleware:
                     request,
                     request_id,
                     response.status_code,
-                    exception_type or 'HTTPServerError',
-                    exception_message or 'Request returned a server error',
+                    'HTTPServerError',
+                    'Request returned a server error',
                 )
             return response
         finally:
@@ -85,4 +81,4 @@ class ObservabilityMiddleware:
                 'ip_address': request.META.get('REMOTE_ADDR'),
             })
         except Exception:
-            logger.exception('Unable to persist API error log')
+            logger.error('Unable to persist API error log', extra={'request_id': str(request_id)})
