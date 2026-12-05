@@ -1,4 +1,5 @@
 const storagePrefix = "dsg-enquiry-submission:";
+const unavailableStorage = new Set<string>();
 const utmPattern = /^[\w.\- ]+$/;
 
 function storageKey(formKey: string) {
@@ -8,16 +9,26 @@ function storageKey(formKey: string) {
 export function currentSubmissionId(formKey: string) {
   if (typeof window === "undefined") return undefined;
   const key = storageKey(formKey);
-  const existing = window.sessionStorage.getItem(key);
-  if (existing) return existing;
-  const next = window.crypto?.randomUUID?.() || `enquiry-${Date.now()}`;
-  window.sessionStorage.setItem(key, next);
-  return next;
+  if (unavailableStorage.has(key)) return undefined;
+  try {
+    const existing = window.sessionStorage.getItem(key);
+    if (existing && /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(existing)) return existing;
+    const next = window.crypto?.randomUUID?.();
+    if (next) window.sessionStorage.setItem(key, next);
+    return next;
+  } catch {
+    return undefined;
+  }
 }
 
 export function rotateSubmissionId(formKey: string) {
   if (typeof window === "undefined") return;
-  window.sessionStorage.removeItem(storageKey(formKey));
+  try {
+    window.sessionStorage.removeItem(storageKey(formKey));
+  } catch {
+    // Ignore a key we could not clear after acceptance or conflict.
+    unavailableStorage.add(storageKey(formKey));
+  }
 }
 
 function campaignValue(params: URLSearchParams, name: string) {

@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { ApiError } from "@shared/utils/http";
 import Link from "next/link";
 import { FormEvent, useMemo, useState } from "react";
 import { ArrowRight, CheckCircle2, LockKeyhole, PackageCheck, ShieldCheck } from "lucide-react";
@@ -84,6 +85,7 @@ export function CheckoutExperience({ products }: { products: CatalogItem[] }) {
       formElement.reset();
       setSent(true);
     } catch (reason) {
+      if (reason instanceof ApiError && reason.status === 409) rotateSubmissionId("product-enquiry");
       setError(reason instanceof Error ? reason.message : "The checkout enquiry could not be sent.");
     } finally {
       setSubmitting(false);

@@ -89,12 +89,38 @@ class WebsiteIntakeTests(TestCase):
     def test_same_submission_id_does_not_create_a_second_lead(self):
         submission_id = str(uuid.uuid4())
         first = self.post_contact(submission_id=submission_id)
-        second = self.post_contact(submission_id=submission_id, message='A different retry body that is still long enough.')
+        second = self.post_contact(submission_id=submission_id)
         self.assertEqual(first.status_code, 201, first.content)
-        self.assertEqual(second.status_code, 201, second.content)
+        self.assertEqual(second.status_code, 409, second.content)
         self.assertEqual(ContactMessage.objects.count(), 1)
         self.assertEqual(Lead.objects.count(), 1)
-        self.assertEqual(second.json()['data']['message'], first.json()['data']['message'])
+        self.assertNotIn(first.json()['data']['message'], second.content.decode())
+
+    def test_submission_keys_are_bound_to_business_fields_and_customer(self):
+        original = create_account('owner@example.test', role='customer')
+        other = create_account('other@example.test', role='customer')
+        endpoints = [
+            ('message', {'message': 'Private enquiry about a statue.'}),
+            ('customize', {'description': 'Private statue design.', 'city': 'Jaipur'}),
+        ]
+        for endpoint, business in endpoints:
+            with self.subTest(endpoint=endpoint):
+                url = '/api/v1/contact/' + endpoint
+                payload = dict(business, name='Buyer', email=original.email, submission_id=str(uuid.uuid4()))
+                self.client.force_authenticate(user=original)
+                accepted = self.client.post(url, payload, format='json')
+                self.assertEqual(accepted.status_code, 201)
+                if endpoint == 'customize':
+                    self.assertEqual(self.client.post(url, payload, format='json').json(), accepted.json())
+                for user, changes in [(other, {}), (None, {}), (original, {'city': 'Mumbai'}),
+                                      (original, {'email': other.email})]:
+                    self.client.force_authenticate(user=user)
+                    response = self.client.post(url, {**payload, **changes}, format='json')
+                    self.assertEqual(response.status_code, 409)
+                    self.assertNotIn(original.email, response.content.decode())
+                    self.assertNotIn('Private', response.content.decode())
+        self.assertEqual(ContactMessage.objects.count(), 1)
+        self.assertEqual(CustomizeRequest.objects.count(), 1)
 
     def test_repeated_genuine_enquiry_reuses_the_active_lead_and_adds_one_note(self):
         first = self.post_contact(submission_id=str(uuid.uuid4()))
