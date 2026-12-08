@@ -170,7 +170,7 @@
 .processSection {
   padding-block: clamp(5rem, 9vw, 8rem);
   color: #f4eee6;
-  background: var(--foreground);
+  background: var(--brand-action);
 }
 
 .processSection .eyebrow {

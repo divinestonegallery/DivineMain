@@ -1,3 +1,40 @@
 @import "tailwindcss";
 @import "../../shared/styles/tokens.css";
 @import "../../shared/styles/base.css";
+
+:root {
+  --heritage-ivory: #f8f5ee;
+  --heritage-maroon: #682c35;
+  --heritage-maroon-dark: #4d1d26;
+  --heritage-gold: #a67c43;
+  --heritage-sandstone: #e8dccb;
+  --heritage-charcoal: #282420;
+  --heritage-stone-grey: #68615a;
+  --heritage-white: #fff;
+  --heritage-border: #d8cdbe;
+  --heritage-green: #29463b;
+
+  --background: var(--heritage-ivory);
+  --foreground: var(--heritage-charcoal);
+  --ink: var(--foreground);
+  --surface: var(--heritage-white);
+  --surface-muted: var(--heritage-sandstone);
+  --ink-muted: var(--heritage-stone-grey);
+  --gold: var(--heritage-gold);
+  --gold-deep: #765221;
+  --border: var(--heritage-border);
+  --success: var(--heritage-green);
+  --brand-action: var(--heritage-maroon);
+  --brand-action-hover: var(--heritage-maroon-dark);
+  --font-brand-display: "Cormorant Garamond", "Iowan Old Style", Baskerville, Georgia, serif;
+  --dropdown-surface: var(--surface);
+  --dropdown-control-bg: var(--surface);
+  --dropdown-border: var(--border);
+  --dropdown-hover: var(--background);
+  --dropdown-active: var(--surface-muted);
+  --dropdown-focus-ring: 0 0 0 2px var(--brand-action);
+}
+
+:focus-visible {
+  outline-color: var(--brand-action);
+}

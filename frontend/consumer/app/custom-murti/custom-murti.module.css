@@ -466,7 +466,7 @@
   min-height: 2.85rem;
   margin-top: 0.65rem;
   border: 1px solid var(--foreground);
-  background: var(--foreground);
+  background: var(--brand-action);
   box-shadow: 0 16px 34px rgb(33 31 27 / 0.16);
   font-size: 0.78rem;
   font-weight: 760;
@@ -476,7 +476,7 @@
 
 .formSubmit:hover:not(:disabled) {
   border-color: var(--gold-deep);
-  background: var(--gold-deep);
+  background: var(--brand-action-hover);
   box-shadow: 0 20px 42px rgb(120 82 31 / 0.22);
 }
 

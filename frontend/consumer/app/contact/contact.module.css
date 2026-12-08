@@ -282,7 +282,7 @@
   min-height: 2.75rem;
   margin-top: 0.65rem;
   border: 1px solid var(--foreground);
-  background: var(--foreground);
+  background: var(--brand-action);
   box-shadow: 0 16px 34px rgb(33 31 27 / 0.16);
   font-size: 0.78rem;
   font-weight: 760;
@@ -291,7 +291,7 @@
 }
 
 .submitButton:hover:not(:disabled) {
-  background: var(--gold-deep);
+  background: var(--brand-action-hover);
   border-color: var(--gold-deep);
   box-shadow: 0 20px 42px rgb(120 82 31 / 0.22);
 }
@@ -419,7 +419,7 @@
   align-items: center;
   justify-content: center;
   padding: 0.85rem 1.75rem;
-  background: var(--foreground);
+  background: var(--brand-action);
   color: var(--background);
   font-size: 0.85rem;
   font-weight: 700;
@@ -432,7 +432,7 @@
 }
 
 .directionsBtn:hover {
-  background: var(--gold-deep);
+  background: var(--brand-action-hover);
   transform: translateY(-2px);
   box-shadow: 0 20px 42px rgb(120 82 31 / 0.22);
 }

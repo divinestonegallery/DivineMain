@@ -41,7 +41,7 @@
   padding-inline: 1.1rem;
   border-radius: var(--radius-pill);
   color: white;
-  background: var(--foreground);
+  background: var(--brand-action);
   font-size: 0.75rem;
 }
 
@@ -336,7 +336,7 @@
 
 .guidanceSection {
   color: #f6f0e8;
-  background: var(--foreground);
+  background: var(--brand-action);
 }
 
 .guidanceGrid {
@@ -624,7 +624,7 @@
     padding-inline: 1rem;
     border-radius: var(--radius-pill);
     color: white;
-    background: var(--foreground);
+    background: var(--brand-action);
     font-size: 0.7rem;
     font-weight: 650;
   }

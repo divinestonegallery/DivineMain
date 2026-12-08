@@ -209,7 +209,7 @@
   justify-content: center;
   border: 0;
   border-radius: var(--radius-sm);
-  background: var(--ink);
+  background: var(--brand-action);
   color: var(--surface);
   font-weight: 800;
   cursor: pointer;
@@ -564,10 +564,10 @@
   width: 100%;
   min-height: 52px;
   margin-top: 0.5rem;
-  border: 1px solid var(--gold-deep);
+  border: 1px solid var(--brand-action);
   border-radius: var(--radius-sm);
-  background: var(--ink);
-  color: var(--gold-deep);
+  background: var(--brand-action);
+  color: var(--surface);
   font-size: 0.95rem;
   font-weight: 700;
   letter-spacing: 0.05em;

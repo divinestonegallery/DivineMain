@@ -173,13 +173,13 @@
   border: 0;
   border-radius: 50%;
   color: white;
-  background: var(--gold-deep);
+  background: var(--brand-action);
   cursor: pointer;
   transition: transform var(--transition-fast), background var(--transition-fast);
 }
 
 .heroSearch button:hover {
-  background: var(--foreground);
+  background: var(--brand-action-hover);
   transform: translateY(-1px);
 }
 
@@ -252,12 +252,12 @@
 
 .heroQuickLinks a[data-featured="true"] {
   color: white;
-  background: linear-gradient(135deg, var(--gold-deep), var(--gold));
+  background: var(--brand-action);
 }
 
 .heroQuickLinks a:hover {
   color: white;
-  background: var(--foreground);
+  background: var(--brand-action-hover);
   transform: translateY(-2px);
 }
 
@@ -273,14 +273,14 @@
   border: 1px solid rgb(255 255 255 / 0.5);
   border-radius: 50%;
   color: white;
-  background: var(--gold-deep);
+  background: var(--brand-action);
   text-shadow: none;
   transform: translateX(-50%);
   transition: transform var(--transition-fast), background var(--transition-fast);
 }
 
 .heroScrollCue:hover {
-  background: var(--foreground);
+  background: var(--brand-action-hover);
   transform: translate(-50%, 2px);
 }
 
@@ -596,7 +596,7 @@
 
 .sectionTitleLine > a:hover {
   color: white;
-  background: var(--foreground);
+  background: var(--brand-action-hover);
   transform: translateX(2px);
 }
 
@@ -693,7 +693,7 @@
 .customSection {
   padding-block: clamp(4rem, 8vw, 7rem);
   color: #f7f0e6;
-  background: #211f1b;
+  background: var(--heritage-maroon-dark);
 }
 
 .customGrid {
@@ -1243,7 +1243,7 @@
   place-items: center;
   border-radius: 50%;
   color: white;
-  background: linear-gradient(135deg, var(--gold-deep), var(--gold));
+  background: var(--brand-action);
   font-family: var(--font-brand-display);
   font-size: 1.25rem;
   box-shadow: 0 12px 24px rgb(120 82 31 / 0.18);

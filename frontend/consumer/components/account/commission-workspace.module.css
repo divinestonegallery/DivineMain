@@ -22,7 +22,7 @@
 .mediaGrid a { display: block; }
 .mediaGrid img { width: 100%; height: auto; aspect-ratio: 4/3; object-fit: contain; border-radius: var(--radius-md); background: var(--surface-muted); }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
-.actions .primary { color: white; border-color: var(--foreground); background: var(--foreground); }
+.actions .primary { color: white; border-color: var(--foreground); background: var(--brand-action); }
 .decision { display: grid; gap: .6rem; margin-top: .8rem; }
 .decision textarea { min-height: 90px; padding: .75rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); resize: vertical; }
 .formCard { display: grid; gap: .8rem; margin-top: 1rem; }
@@ -32,7 +32,7 @@
 .formCard select { border-color: var(--dropdown-border); background-color: var(--dropdown-control-bg); box-shadow: var(--dropdown-control-shadow); font-weight: 650; }
 .formCard select:hover { border-color: rgb(120 82 31 / .36); background-color: #fffdf9; box-shadow: var(--dropdown-control-shadow-hover); }
 .formCard textarea { min-height: 90px; resize: vertical; }
-.formCard button { min-height: 46px; padding: .7rem 1rem; border: 0; border-radius: var(--radius-pill); color: white; background: var(--foreground); cursor: pointer; }
+.formCard button { min-height: 46px; padding: .7rem 1rem; border: 0; border-radius: var(--radius-pill); color: white; background: var(--brand-action); cursor: pointer; }
 .empty { display: grid; min-height: 300px; place-items: center; text-align: center; }
 .empty p { max-width: 520px; color: var(--ink-muted); }
 .error { color: #8a2f2f; font-size: .7rem; }

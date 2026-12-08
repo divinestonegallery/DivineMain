@@ -13,11 +13,11 @@
 
 .button:hover:not(:disabled) { transform: translateY(-1px); }
 .button:disabled { cursor: not-allowed; opacity: 0.5; }
-.primary { color: white; background: var(--foreground); }
-.primary:hover:not(:disabled) { background: var(--gold-deep); }
-.secondary { color: white; background: var(--gold-deep); }
-.secondary:hover:not(:disabled) { background: var(--temple-brown); }
-.outline { border-color: var(--border); color: var(--foreground); background: transparent; }
+.primary { color: white; background: var(--brand-action, var(--foreground)); }
+.primary:hover:not(:disabled) { background: var(--brand-action-hover, var(--gold-deep)); }
+.secondary { color: white; background: var(--brand-action, var(--gold-deep)); }
+.secondary:hover:not(:disabled) { background: var(--brand-action-hover, var(--temple-brown)); }
+.outline { border-color: var(--brand-action, var(--border)); color: var(--brand-action, var(--foreground)); background: transparent; }
 .outline:hover:not(:disabled), .ghost:hover:not(:disabled) { background: var(--surface-muted); }
 .ghost { color: var(--foreground); background: transparent; }
 .danger { color: white; background: var(--danger); }

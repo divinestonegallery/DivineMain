@@ -158,7 +158,7 @@
 .categoryChips button[aria-pressed="true"] {
   border-color: var(--foreground);
   color: white;
-  background: var(--foreground);
+  background: var(--brand-action);
 }
 
 .toolbarActions {
@@ -368,7 +368,7 @@
   place-items: center;
   border-radius: 50%;
   color: white;
-  background: var(--gold-deep);
+  background: var(--brand-action);
   font-size: 0.65rem;
 }
 
@@ -489,7 +489,7 @@
   padding: 1.25rem;
   border-radius: var(--radius-lg);
   color: #eee6db;
-  background: var(--foreground);
+  background: var(--brand-action);
 }
 
 .advisorCard > svg {
@@ -561,7 +561,7 @@
   overflow: hidden;
   aspect-ratio: 4 / 5;
   border-radius: var(--radius-lg);
-  background: #e7ded2;
+  background: var(--surface-muted);
 }
 
 .productMedia > a {
@@ -714,7 +714,7 @@
   border: 0;
   border-radius: var(--radius-pill);
   color: white;
-  background: var(--foreground);
+  background: var(--brand-action);
   cursor: pointer;
 }
 
@@ -737,7 +737,7 @@
 .modalActions button:last-child {
   border-color: var(--foreground);
   color: white;
-  background: var(--foreground);
+  background: var(--brand-action);
 }
 
 @media (max-width: 1050px) {

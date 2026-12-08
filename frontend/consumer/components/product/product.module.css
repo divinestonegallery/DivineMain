@@ -29,7 +29,7 @@
 .imageFallback { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; color: var(--ink-muted); background: radial-gradient(circle at 50% 26%, rgb(216 189 138 / 0.24), transparent 9rem), var(--surface-muted); font-size: 0.66rem; font-weight: 650; letter-spacing: 0.08em; text-transform: uppercase; }
 .imageViewerImage img { object-fit: contain; }
 .galleryMain > button { position: absolute; right: 1rem; bottom: 1rem; display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid var(--border); border-radius: 50%; background: rgb(255 253 249 / 0.95); cursor: pointer; color: var(--ink); box-shadow: 0 2px 10px rgba(0,0,0,0.05); transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease; }
-.galleryMain > button:hover { transform: scale(1.05); background: var(--foreground); color: white; }
+.galleryMain > button:hover { transform: scale(1.05); background: var(--brand-action-hover); color: white; }
 .galleryThumbnails { grid-column: 1; grid-row: 1; display: flex; flex-direction: column; gap: 0.6rem; }
 .galleryThumbnails button { position: relative; overflow: hidden; width: 60px; height: 60px; flex: none; border: 2px solid transparent; border-radius: var(--radius-md); background: #fbf9f6; cursor: pointer; transition: all 0.3s ease; opacity: 0.6; }
 .galleryThumbnails button:hover { opacity: 0.9; transform: translateY(-1px); }
@@ -45,9 +45,9 @@
 .imageViewerImage[data-dragging="true"] { cursor: grabbing; transition: none; }
 .imageViewerImage img { pointer-events: none; user-select: none; }
 .imageViewerClose { position: fixed; top: clamp(0.75rem, 2vw, 1.25rem); right: clamp(0.75rem, 2vw, 1.25rem); z-index: 2; display: grid; width: 48px; height: 48px; place-items: center; border: 1px solid rgb(216 189 138 / 0.28); border-radius: 50%; color: var(--ink); background: rgb(255 253 249 / 0.94); box-shadow: 0 15px 34px rgb(0 0 0 / 0.16); cursor: pointer; transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
-.imageViewerClose:hover { transform: translateY(-1px) scale(1.03); color: white; border-color: rgb(216 189 138 / 0.55); background: var(--foreground); }
+.imageViewerClose:hover { transform: translateY(-1px) scale(1.03); color: white; border-color: rgb(216 189 138 / 0.55); background: var(--brand-action-hover); }
 .imageViewerNavigationButton { position: absolute; top: 50%; z-index: 2; display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid rgb(216 189 138 / 0.28); border-radius: 50%; color: var(--ink); background: rgb(255 253 249 / 0.94); box-shadow: 0 15px 34px rgb(0 0 0 / 0.16); cursor: pointer; transform: translateY(-50%); transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
-.imageViewerNavigationButton:hover { color: white; border-color: rgb(216 189 138 / 0.55); background: var(--foreground); }
+.imageViewerNavigationButton:hover { color: white; border-color: rgb(216 189 138 / 0.55); background: var(--brand-action-hover); }
 .imageViewerPreviousButton { left: clamp(-4.25rem, -6vw, -2.75rem); }
 .imageViewerNextButton { right: clamp(-4.25rem, -6vw, -2.75rem); }
 .imageViewerControls { display: inline-flex; max-width: calc(100vw - 1.5rem); align-items: center; justify-content: center; gap: 0.35rem; padding: 0.42rem; border: 1px solid rgb(216 189 138 / 0.24); border-radius: var(--radius-pill); background: rgb(255 253 249 / 0.92); box-shadow: 0 18px 44px rgb(0 0 0 / 0.18); backdrop-filter: blur(14px); }

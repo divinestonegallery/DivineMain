@@ -388,7 +388,7 @@
 }
 
 .highlightsSection {
-  background: var(--foreground);
+  background: var(--brand-action);
 }
 
 .highlightsGrid {
@@ -567,7 +567,7 @@
 
 .articleCta {
   color: #f4eee6;
-  background: var(--foreground);
+  background: var(--brand-action);
 }
 
 .articleCta .eyebrow,

@@ -21,7 +21,7 @@
   top: 0;
   z-index: 50;
   border-bottom: 1px solid rgb(217 205 189 / 0.55);
-  background: rgb(255 253 249 / 0.92);
+  background: color-mix(in srgb, var(--background) 92%, transparent);
   box-shadow: 0 10px 34px rgb(47 37 24 / 0.07);
   backdrop-filter: blur(20px);
   transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, backdrop-filter 0.3s ease;
@@ -157,7 +157,7 @@
   padding-inline: 0.48rem;
   border-radius: var(--radius-pill);
   color: white;
-  background: var(--gold-deep);
+  background: var(--brand-action);
   box-shadow: 0 8px 18px rgb(120 82 31 / 0.22);
   font-size: 0.55rem;
   font-weight: 800;
@@ -190,7 +190,7 @@
   border: 1px solid rgb(217 205 189 / 0.82);
   border-radius: var(--radius-pill);
   color: var(--foreground);
-  background: rgb(255 253 249 / 0.92);
+  background: color-mix(in srgb, var(--background) 92%, transparent);
   box-shadow: var(--shadow-soft);
   cursor: pointer;
   transition: color var(--transition-fast), background var(--transition-fast), transform var(--transition-fast);
@@ -205,7 +205,7 @@
   border: 0;
   border-radius: 50%;
   color: white;
-  background: var(--gold-deep);
+  background: var(--brand-action);
   box-shadow: none;
   cursor: pointer;
   transition: color var(--transition-fast);
@@ -259,7 +259,7 @@
 .bookingButton {
   border: 1px solid rgb(217 205 189 / 0.82);
   color: var(--foreground);
-  background: rgb(255 253 249 / 0.92);
+  background: color-mix(in srgb, var(--background) 92%, transparent);
   box-shadow: var(--shadow-soft);
 }
 
@@ -274,7 +274,7 @@
   place-items: center;
   border-radius: 50%;
   color: white;
-  background: var(--gold-deep);
+  background: var(--brand-action);
   font-size: 0.68rem;
 }
 
@@ -294,7 +294,7 @@
   place-items: center;
   border-radius: 50%;
   color: white;
-  background: var(--gold-deep);
+  background: var(--brand-action);
   font-size: 0.65rem;
 }
 
@@ -642,7 +642,7 @@
   border: 0;
   border-radius: var(--radius-pill);
   color: white;
-  background: var(--gold-deep);
+  background: var(--brand-action);
   cursor: pointer;
 }
 
@@ -1054,7 +1054,7 @@
   border: 1px solid rgb(120 82 31 / 0.2);
   border-radius: 50%;
   color: white;
-  background: var(--gold-deep);
+  background: var(--brand-action);
   font-family: var(--font-brand-display);
   font-size: 1.35rem;
 }
@@ -1287,8 +1287,8 @@
 }
 
 .siteFooter {
-  color: #ddd5ca;
-  background: #211f1b;
+  color: var(--heritage-ivory);
+  background: var(--heritage-maroon-dark);
 }
 
 .footerGrid {
@@ -1370,7 +1370,7 @@
   justify-content: space-between;
   gap: 1.5rem;
   border-top: 1px solid rgb(216 189 138 / 0.25);
-  color: #978e82;
+  color: var(--surface-muted);
   font-size: 0.72rem;
 }
 

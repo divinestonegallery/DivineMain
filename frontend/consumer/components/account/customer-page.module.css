@@ -167,7 +167,7 @@
 
 .cardActions a:first-child {
   color: white;
-  background: var(--foreground);
+  background: var(--brand-action);
 }
 
 .emptyState {
@@ -362,7 +362,7 @@
   border: 1px solid var(--foreground);
   border-radius: var(--radius-pill);
   color: white;
-  background: var(--foreground);
+  background: var(--brand-action);
   font-size: 0.72rem;
   font-weight: 700;
   cursor: pointer;
