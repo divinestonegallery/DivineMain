@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Boxes,
   ChevronRight,
+  ClipboardList,
   CircleHelp,
   Gem,
   LayoutDashboard,
@@ -20,6 +21,7 @@ import {
   Star,
   Store,
   Tags,
+  Users,
   X,
 } from "lucide-react";
 import { storefrontHref } from "./storefront";
@@ -47,7 +49,9 @@ const groups: Array<{ label: string; items: NavItem[] }> = [
       { label: "FAQs", href: "/faqs", icon: CircleHelp, description: "Manage frequently asked questions" },
       { label: "Contact", href: "/contact", icon: Mail, description: "Manage contact submissions" },
       { label: "Custom Moorti", href: "/custom-moorti", icon: Sparkles, description: "Track custom moorti enquiries" },
+      { label: "Leads", href: "/leads", icon: ClipboardList, description: "Assign and follow up on enquiries" },
       { label: "Staff", href: "/staff", icon: ShieldCheck, description: "Manage staff and administrators" },
+      { label: "Users", href: "/users", icon: Users, description: "Find customers and create employee records" },
     ],
   },
 ];

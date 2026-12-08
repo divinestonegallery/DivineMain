@@ -200,6 +200,10 @@
   max-width: calc(100vw - 2rem);
   max-height: min(360px, 50vh);
   gap: 0.16rem;
+  max-height: min(22rem, 52dvh);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: 0.4rem;
   overflow-y: auto;
   border: 1px solid var(--dropdown-border);

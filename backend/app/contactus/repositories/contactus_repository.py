@@ -1,10 +1,21 @@
 from datetime import timedelta
 
 from django.utils import timezone
+from rest_framework.exceptions import APIException
 
 from app.contactus.models import ContactMessage, CustomizeRequest
 from app.contactus.serializers.admin import ContactMessageAdminSerializer, CustomizeRequestAdminSerializer
 from app.contactus.serializers.customer import ContactMessageCustomerSerializer, CustomizeRequestCustomerSerializer
+
+
+class SubmissionConflict(APIException):
+    status_code = 409
+    default_detail = 'Submission conflict. Please submit again.'
+
+
+def _verify_replay(item, data, fields):
+    if any((getattr(item, field) or '') != (data.get(field) or '') for field in fields):
+        raise SubmissionConflict()
 
 
 def _paginate(queryset, params, serializer):
@@ -36,20 +47,41 @@ class ContactUsRepository:
         return _paginate(queryset, params, CustomizeRequestAdminSerializer)
 
     @staticmethod
-    def recent_contact_duplicate(email, message):
-        return ContactMessage.objects.filter(
-            email__iexact=email,
-            message=message,
-            created_at__gte=timezone.now() - timedelta(minutes=10),
-        ).exists()
+    def recent_contact_duplicate(email, message, phone=''):
+        window = timezone.now() - timedelta(minutes=10)
+        queryset = ContactMessage.objects.filter(message=message, created_at__gte=window)
+        if email:
+            queryset = queryset.filter(email__iexact=email)
+        elif phone:
+            queryset = queryset.filter(phone=phone)
+        else:
+            return False
+        return queryset.exists()
+
+    @staticmethod
+    def contact_submission_exists(submission_key):
+        return ContactMessage.objects.filter(submission_key=submission_key).exists()
+
+    @staticmethod
+    def get_customize_by_submission_key(submission_key, data, user_id):
+        item = CustomizeRequest.objects.filter(submission_key=submission_key).first()
+        if item is None:
+            return None
+        if item.user_id != user_id:
+            raise SubmissionConflict()
+        _verify_replay(item, data, ('name', 'email', 'phone', 'city', 'pincode', 'description',
+                                    'preferred_material', 'approximate_height', 'reference_object_key'))
+        return CustomizeRequestCustomerSerializer(item).data
 
     @staticmethod
     def recent_customize_duplicate(data):
+        # Omitted optional fields are stored as empty strings. Compare those
+        # the same way, or a second identical request never looks like the first.
         filters = {
             'city__iexact': data['city'],
-            'description': data.get('description'),
-            'approximate_height': data.get('approximate_height'),
-            'preferred_material': data.get('preferred_material'),
+            'description': data.get('description') or '',
+            'approximate_height': data.get('approximate_height') or '',
+            'preferred_material': data.get('preferred_material') or '',
             'created_at__gte': timezone.now() - timedelta(minutes=10),
         }
         email = data.get('email')

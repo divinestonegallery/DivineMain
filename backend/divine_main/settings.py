@@ -5,7 +5,14 @@ from pathlib import Path
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-load_dotenv(BASE_DIR / '.env', override=False)
+# Docker injects .env.consumer or .env.admin before startup. A local process
+# that has not set DEPLOYMENT_MODE loads the consumer file. Tests do not read
+# either file.
+_deployment_mode = os.getenv('DEPLOYMENT_MODE', 'consumer').strip().lower()
+if _deployment_mode not in {'consumer', 'admin'}:
+    _deployment_mode = 'consumer'
+if 'test' not in sys.argv:
+    load_dotenv(BASE_DIR / f'.env.{_deployment_mode}', override=False)
 
 
 def csv_environment(name, default=""):
@@ -34,7 +41,7 @@ def boolean_environment(name, default=False):
 
 # Core settings. Keep production safe when the deployment environment does not
 # explicitly provide DEBUG; local development can opt in with DEBUG=true in the
-# ignored .env file.
+# ignored .env.consumer or .env.admin file.
 DEBUG = boolean_environment('DEBUG', False)
 IS_TESTING = 'test' in sys.argv
 ENVIRONMENT = os.getenv('ENVIRONMENT', '').strip().lower()
@@ -117,6 +124,8 @@ INSTALLED_APPS = [
     # V1 Business Domains
     'app.common',
     'app.accounts',
+    'app.leads',
+    'app.integrations',
     'app.products',
     'app.reviews',
     'app.contactus',
@@ -159,23 +168,51 @@ TEMPLATES = [
 WSGI_APPLICATION = 'divine_main.wsgi.application'
 TEST_RUNNER = 'divine_main.test_runner.ProjectTestRunner'
 
-# Database Setup (Neon PostgreSQL)
+# PostgreSQL is the only supported database. A missing or non-PostgreSQL
+# DATABASE_URL is a startup error. Tests never open that URL: they require
+# DIVINE_TEST_DATABASE_URL and a separate local disposable database.
 import dj_database_url
+from django.core.exceptions import ImproperlyConfigured
 
-# Never point Django's test runner at the configured Neon database. Tests get
-# an isolated in-memory SQLite database so they cannot create or delete remote
-# test databases and remain deterministic on developer machines and CI.
+from divine_main.test_database import validate_disposable_test_database
+
+
+def _postgresql_url(url, purpose):
+    if not url:
+        raise ImproperlyConfigured(
+            f'{purpose} is required and must be a PostgreSQL URL. SQLite is not supported.'
+        )
+    try:
+        parsed = dj_database_url.parse(url)
+    except (ValueError, dj_database_url.UnknownSchemeError) as exc:
+        raise ImproperlyConfigured(
+            f'{purpose} must be a PostgreSQL URL. SQLite is not supported.'
+        ) from exc
+    if not str(parsed.get('ENGINE') or '').endswith('postgresql'):
+        raise ImproperlyConfigured(
+            f'{purpose} must use PostgreSQL. SQLite is not supported.'
+        )
+    return parsed
+
+
+_application_url = os.getenv('DATABASE_URL', '').strip()
 if IS_TESTING:
-    DATABASES = {
-        'default': {
-            'ENGINE': 'django.db.backends.sqlite3',
-            'NAME': ':memory:',
-        },
-    }
+    _test_url = os.getenv('DIVINE_TEST_DATABASE_URL', '').strip()
+    if not _test_url:
+        raise ImproperlyConfigured(
+            'DIVINE_TEST_DATABASE_URL is required. Tests use a local disposable '
+            'PostgreSQL database and will not fall back to SQLite or DATABASE_URL.'
+        )
+    _local_test = _postgresql_url(_test_url, 'DIVINE_TEST_DATABASE_URL')
+    _local_test['CONN_MAX_AGE'] = 0
+    _local_test['TEST'] = {'NAME': 'test_%s' % _local_test.get('NAME')}
+    _application = _postgresql_url(_application_url, 'DATABASE_URL') if _application_url else None
+    validate_disposable_test_database(_local_test, _application)
+    DATABASES = {'default': _local_test}
 else:
+    _postgresql_url(_application_url, 'DATABASE_URL')
     DATABASES = {
         'default': dj_database_url.config(
-            default=os.getenv('DATABASE_URL', f"sqlite:///{BASE_DIR / 'db.sqlite3'}"),
             conn_max_age=600,
             conn_health_checks=True,
         )
@@ -336,12 +373,49 @@ LOGGING = {
             'style': '{',
         },
     },
-    'handlers': {'console': {'class': 'logging.StreamHandler', 'formatter': 'structured'}},
+    'handlers': {
+        'console': {'class': 'logging.StreamHandler', 'formatter': 'structured'},
+        'discard': {'class': 'logging.NullHandler'},
+    },
+    # runserver formats the raw request line (including its query) before logging.
+    'loggers': {'django.server': {'handlers': ['discard'], 'propagate': False}},
     'root': {'handlers': ['console'], 'level': os.getenv('LOG_LEVEL', 'INFO')},
 }
 
-# Notification / Email
-EMAIL_API_KEY = os.getenv('EMAIL_API_KEY')
+# Transactional email. The key, sender, and receipt template all come from the
+# environment. An empty value means that send is skipped.
+RESEND_API_KEY = optional_environment('RESEND_API_KEY')
+RESEND_FROM_EMAIL = os.getenv('RESEND_FROM_EMAIL', '').strip()
+RESEND_ORDER_RECEIPT_TEMPLATE_ID = os.getenv('RESEND_ORDER_RECEIPT_TEMPLATE_ID', '').strip()
+if IS_TESTING and not RESEND_FROM_EMAIL:
+    # The suite uses the in-memory backend. This is not a Resend account.
+    RESEND_FROM_EMAIL = 'notifications@example.com'
+# Comma-separated operational recipients. Empty means a lead failure is logged
+# and stored, and no email is attempted. This is not ADMIN_EMAILS.
+LEAD_FAILURE_NOTIFICATION_EMAILS = [] if IS_TESTING else csv_environment(
+    'LEAD_FAILURE_NOTIFICATION_EMAILS',
+    '',
+)
+LEAD_FAILURE_ALERT_RETENTION_DAYS = int(os.getenv(
+    'LEAD_FAILURE_ALERT_RETENTION_DAYS',
+    str(ERROR_LOG_RETENTION_DAYS),
+))
+# Tests always use the in-memory backend so a configured Resend key cannot
+# send mail from the suite. Production uses Resend for plain-text operational
+# mail. Order receipts keep their own template client.
+if IS_TESTING:
+    EMAIL_BACKEND = 'django.core.mail.backends.locmem.EmailBackend'
+else:
+    EMAIL_BACKEND = os.getenv(
+        'EMAIL_BACKEND',
+        'app.integrations.resend.backend.ResendEmailBackend',
+    )
+DEFAULT_FROM_EMAIL = RESEND_FROM_EMAIL
 
 # AI Integration
 GEMINI_API_KEY = optional_environment('GEMINI_API_KEY')
+
+# Google Ads lead-form webhook. Set a different value in each environment.
+# Placeholder only: GOOGLE_ADS_LEAD_WEBHOOK_KEY=replace-with-google-ads-webhook-key
+# No default is provided. An empty value rejects inbound lead delivery.
+GOOGLE_ADS_LEAD_WEBHOOK_KEY = optional_environment('GOOGLE_ADS_LEAD_WEBHOOK_KEY')
