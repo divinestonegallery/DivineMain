@@ -8,7 +8,7 @@ from django.core import mail
 from django.core.mail import EmailMessage
 from django.core.management import call_command
 from django.db import connection, connections
-from django.db.utils import OperationalError
+from django.db.utils import IntegrityError, OperationalError
 from django.test import TestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -244,6 +244,30 @@ class WebsiteFailureNotificationTests(TestCase):
         self.assertIn('Flow: contact_us', seen['body'])
         self.assertEqual(LeadFailureAlert.objects.get().delivery_status, LeadFailureAlert.STATUS_SENT)
 
+    def test_lookup_and_unrelated_integrity_failures_report_once_per_request(self):
+        routes = [
+            ('message', 'contact', {'message': 'Please confirm availability.'}),
+            ('customize', 'customize', {'city': 'Jaipur', 'description': 'Marble statue'}),
+        ]
+        for endpoint, model, fields in routes:
+            lookup = 'contact_submission_exists' if model == 'contact' else 'get_customize_by_submission_key'
+            for method, error in [(lookup, OperationalError),
+                                  (f'create_{model}', IntegrityError)]:
+                with self.subTest(endpoint=endpoint, method=method):
+                    payload = dict(fields, name='Buyer', email='buyer@example.test', submission_id=str(uuid.uuid4()))
+                    with (
+                        patch('app.contactus.services.customer_service.ContactUsRepository.' + method,
+                              side_effect=error('synthetic database failure')),
+                        patch.object(LeadFailureNotificationService, 'notify') as notify_failure,
+                        self.assertRaises(error),
+                    ):
+                        self.client.post('/api/v1/contact/' + endpoint, payload, format='json')
+                    notify_failure.assert_called_once()
+                    self.assertEqual(notify_failure.call_args.kwargs['stage'], 'persistence')
+                    self.assertFalse(Lead.objects.exists())
+                    self.assertFalse(ContactMessage.objects.exists())
+                    self.assertFalse(CustomizeRequest.objects.exists())
+
     def test_product_enquiry_failure_uses_its_own_flow(self):
         with patch(
             'app.leads.services.lead_service.LeadRepository.create_lead',
@@ -262,12 +286,11 @@ class WebsiteFailureNotificationTests(TestCase):
         first = self.post_contact(submission_id=submission_id)
         replay = self.post_contact(
             submission_id=submission_id,
-            message='A different retry body that is still long enough.',
         )
         identical = self.post_contact(message='Please help me choose a granite murti for the shrine.')
         reused = self.post_contact(message='I have another question about delivery to Chennai.')
         self.assertEqual(first.status_code, 201, first.content)
-        self.assertEqual(replay.status_code, 201, replay.content)
+        self.assertEqual(replay.status_code, 409, replay.content)
         self.assertEqual(identical.status_code, 400)
         self.assertEqual(reused.status_code, 201, reused.content)
         self.assertEqual(Lead.objects.count(), 1)

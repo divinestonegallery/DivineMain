@@ -2,7 +2,7 @@ from django.db import IntegrityError, transaction
 
 from app.common.repositories import UploadRepository
 from app.common.services.upload_service import UploadService
-from app.contactus.repositories.contactus_repository import ContactUsRepository
+from app.contactus.repositories.contactus_repository import ContactUsRepository, SubmissionConflict
 from app.leads.attribution import attribution_from
 from app.leads.constants import LEAD_SOURCE_WEBSITE
 from app.leads.repositories.lead_repository import LeadRepository
@@ -27,15 +27,25 @@ class ContactUsCustomerService:
 
     @staticmethod
     def create_contact_message(data):
+        try:
+            return ContactUsCustomerService._create_contact_message(data)
+        except SubmissionConflict:
+            raise
+        except Exception as exc:
+            LeadFailureNotificationService.notify(
+                source='website', flow=data.get('touchpoint') or 'contact_us',
+                operation='ContactUsCustomerService.create_contact_message',
+                stage=stage_for_exception(exc), error=exc,
+            )
+            raise
+
+    @staticmethod
+    def _create_contact_message(data):
         attribution = attribution_from(data)
         submission_key = attribution['submission_key']
-        if submission_key:
-            existing = ContactUsRepository.get_contact_by_submission_key(submission_key)
-            if existing:
-                return None, existing
         email = data.get('email') or ''
         phone = data.get('phone') or ''
-        if ContactUsRepository.recent_contact_duplicate(email, data['message'], phone):
+        if not submission_key and ContactUsRepository.recent_contact_duplicate(email, data['message'], phone):
             return 'This message was already submitted recently.', None
         try:
             with transaction.atomic():
@@ -43,6 +53,8 @@ class ContactUsCustomerService:
                 # same person lock the lead write uses, then look again so the
                 # waiter sees the enquiry the first request committed.
                 LeadRepository.lock_identity(email, phone)
+                if submission_key and ContactUsRepository.contact_submission_exists(submission_key):
+                    raise SubmissionConflict()
                 if ContactUsRepository.recent_contact_duplicate(email, data['message'], phone):
                     raise _IntakeAbort('This message was already submitted recently.')
                 lead_error, lead = LeadService.record_website_enquiry(
@@ -62,50 +74,66 @@ class ContactUsCustomerService:
         except _IntakeAbort as exc:
             return exc.message, None
         except IntegrityError:
-            if submission_key:
-                existing = ContactUsRepository.get_contact_by_submission_key(submission_key)
-                if existing:
-                    return None, existing
-            return 'This message was already submitted recently.', None
-        except Exception as exc:
-            LeadFailureNotificationService.notify(
-                source='website',
-                flow=data.get('touchpoint') or 'contact_us',
-                operation='ContactUsCustomerService.create_contact_message',
-                stage=stage_for_exception(exc),
-                error=exc,
-            )
+            if submission_key and ContactUsRepository.contact_submission_exists(submission_key):
+                raise SubmissionConflict()
             raise
         return None, created
 
     @staticmethod
     def create_customize_request(data, user_id=None, account_email=''):
+        try:
+            return ContactUsCustomerService._create_customize_request(data, user_id, account_email)
+        except SubmissionConflict:
+            raise
+        except Exception as exc:
+            LeadFailureNotificationService.notify(
+                source='website', flow='custom_moorti',
+                operation='ContactUsCustomerService.create_customize_request',
+                stage=stage_for_exception(exc), error=exc,
+            )
+            raise
+
+    @staticmethod
+    def _create_customize_request(data, user_id=None, account_email=''):
         attribution = attribution_from(data)
         submission_key = attribution['submission_key']
         if submission_key:
-            existing = ContactUsRepository.get_customize_by_submission_key(submission_key)
+            existing = ContactUsRepository.get_customize_by_submission_key(submission_key, data, user_id)
             if existing:
                 return None, existing
-        if ContactUsRepository.recent_customize_duplicate(data):
+
+        if not submission_key and ContactUsRepository.recent_customize_duplicate(data):
             return 'This customization request was already submitted recently.', None
 
         object_key = data.get('reference_object_key')
         reference_image = ''
-        if object_key:
-            session = UploadRepository.claim_pending_session(object_key, user_id)
-            if not session or session['purpose'] != 'customization_reference':
-                return 'Reference upload is invalid, expired or already used.', None
-            error, _metadata = UploadService.inspect_image(object_key, session)
-            if error:
-                UploadService.delete_object(object_key)
-                UploadRepository.mark_rejected(object_key)
-                return error, None
-            reference_image = UploadService.public_url(object_key)
-
+        claimed = False
         try:
+            if object_key:
+                session = UploadRepository.claim_pending_session(object_key, user_id)
+                if not session:
+                    if submission_key:
+                        existing = ContactUsRepository.get_customize_by_submission_key(submission_key, data, user_id)
+                        if existing:
+                            return None, existing
+                    return 'Reference upload is invalid, expired or already used.', None
+                claimed = True
+                if session['purpose'] != 'customization_reference':
+                    raise _IntakeAbort('Reference upload is invalid, expired or already used.')
+                error, _metadata = UploadService.inspect_image(object_key, session)
+                if error:
+                    UploadService.delete_object(object_key)
+                    UploadRepository.mark_rejected(object_key)
+                    return error, None
+                reference_image = UploadService.public_url(object_key)
+
             with transaction.atomic():
                 lock_email = account_email if account_email and not (data.get('email') or '') else (data.get('email') or '')
                 LeadRepository.lock_identity(lock_email, data.get('phone') or '')
+                if submission_key:
+                    existing = ContactUsRepository.get_customize_by_submission_key(submission_key, data, user_id)
+                    if existing:
+                        return None, existing
                 if ContactUsRepository.recent_customize_duplicate(data):
                     raise _IntakeAbort('This customization request was already submitted recently.')
                 lead_error, lead = LeadService.record_website_enquiry(
@@ -134,27 +162,20 @@ class ContactUsCustomerService:
                 if object_key:
                     UploadRepository.mark_attached(object_key)
         except _IntakeAbort as exc:
-            if object_key:
+            if claimed:
                 UploadRepository.release_validating_session(object_key)
             return exc.message, None
         except IntegrityError:
-            if object_key:
+            if claimed:
                 UploadRepository.release_validating_session(object_key)
             if submission_key:
-                existing = ContactUsRepository.get_customize_by_submission_key(submission_key)
+                existing = ContactUsRepository.get_customize_by_submission_key(submission_key, data, user_id)
                 if existing:
                     return None, existing
-            return 'This customization request was already submitted recently.', None
-        except Exception as exc:
-            if object_key:
+            raise
+        except Exception:
+            if claimed:
                 UploadRepository.release_validating_session(object_key)
-            LeadFailureNotificationService.notify(
-                source='website',
-                flow='custom_moorti',
-                operation='ContactUsCustomerService.create_customize_request',
-                stage=stage_for_exception(exc),
-                error=exc,
-            )
             raise
         return None, created
 

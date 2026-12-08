@@ -45,3 +45,8 @@ ARCHITECT.md
 # Markdown
 *.md
 *.mdc
+
+# Track the database reference while keeping other local docs ignored.
+!/docs/
+/docs/*
+!/docs/database.md

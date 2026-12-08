@@ -1,5 +1,6 @@
 "use client";
 
+import { ApiError } from "@shared/utils/http";
 import { ChangeEvent, DragEvent, FormEvent, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { ArrowRight, CheckCircle2, ImageIcon, LockKeyhole, PencilRuler, UploadCloud, X } from "lucide-react";
@@ -223,6 +224,7 @@ export function ConsultationForm() {
       clearFileInput();
       if (!isSignedIn) setManualIdentity(blankIdentity);
     } catch (reason) {
+      if (reason instanceof ApiError && reason.status === 409) rotateSubmissionId("custom-moorti");
       setError(friendlySubmitError(reason));
     } finally {
       setSubmitting(false);

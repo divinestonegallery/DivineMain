@@ -1,6 +1,7 @@
 // @ts-nocheck
 "use client";
 
+import { ApiError } from "@shared/utils/http";
 import { ChangeEvent, FormEvent, useEffect, useState } from "react";
 import { ArrowRight, CheckCircle2, LockKeyhole } from "lucide-react";
 import { sendContactMessage } from "@/api/contact";
@@ -80,6 +81,7 @@ export function ContactForm() {
       formElement.reset();
       if (!isSignedIn) setIdentity(emptyIdentity);
     } catch (reason) {
+      if (reason instanceof ApiError && reason.status === 409) rotateSubmissionId("contact-us");
       setError(enquiryError(reason));
     } finally {
       setSubmitting(false);

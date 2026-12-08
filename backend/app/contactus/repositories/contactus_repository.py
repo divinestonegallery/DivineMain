@@ -1,10 +1,21 @@
 from datetime import timedelta
 
 from django.utils import timezone
+from rest_framework.exceptions import APIException
 
 from app.contactus.models import ContactMessage, CustomizeRequest
 from app.contactus.serializers.admin import ContactMessageAdminSerializer, CustomizeRequestAdminSerializer
 from app.contactus.serializers.customer import ContactMessageCustomerSerializer, CustomizeRequestCustomerSerializer
+
+
+class SubmissionConflict(APIException):
+    status_code = 409
+    default_detail = 'Submission conflict. Please submit again.'
+
+
+def _verify_replay(item, data, fields):
+    if any((getattr(item, field) or '') != (data.get(field) or '') for field in fields):
+        raise SubmissionConflict()
 
 
 def _paginate(queryset, params, serializer):
@@ -48,14 +59,19 @@ class ContactUsRepository:
         return queryset.exists()
 
     @staticmethod
-    def get_contact_by_submission_key(submission_key):
-        item = ContactMessage.objects.filter(submission_key=submission_key).first()
-        return ContactMessageCustomerSerializer(item).data if item else None
+    def contact_submission_exists(submission_key):
+        return ContactMessage.objects.filter(submission_key=submission_key).exists()
 
     @staticmethod
-    def get_customize_by_submission_key(submission_key):
+    def get_customize_by_submission_key(submission_key, data, user_id):
         item = CustomizeRequest.objects.filter(submission_key=submission_key).first()
-        return CustomizeRequestCustomerSerializer(item).data if item else None
+        if item is None:
+            return None
+        if item.user_id != user_id:
+            raise SubmissionConflict()
+        _verify_replay(item, data, ('name', 'email', 'phone', 'city', 'pincode', 'description',
+                                    'preferred_material', 'approximate_height', 'reference_object_key'))
+        return CustomizeRequestCustomerSerializer(item).data
 
     @staticmethod
     def recent_customize_duplicate(data):
