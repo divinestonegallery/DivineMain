@@ -1,0 +1,63 @@
+.control {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.heart {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: transparent;
+  color: #654b27;
+  cursor: pointer;
+}
+
+.heart svg {
+  fill: #fff;
+}
+
+.heart[aria-pressed="true"] {
+  color: #a21950;
+}
+
+.heart[aria-pressed="true"] svg {
+  fill: #ff1493;
+}
+
+.heart:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.heart:disabled {
+  cursor: wait;
+}
+
+.error {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 1;
+  width: max-content;
+  max-width: min(10rem, 40vw);
+  padding: 0.35rem 0.5rem;
+  background: #fff;
+  color: #9b1246;
+  font-size: 0.75rem;
+}
+
+.page {
+  padding-block: 2rem 4rem;
+}
+
+.page > p {
+  margin-bottom: 1rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: 1.5rem 1rem;
+}

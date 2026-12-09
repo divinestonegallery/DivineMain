@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { createContext, ReactNode, useContext } from "react";
 import { DeviceCollectionsProvider } from "@/components/cart/device-collections";
 
+import { WishlistProvider } from "@/components/wishlist/wishlist-provider";
+
 const AuthConfigurationContext = createContext(false);
 
 export function useAuthConfigured() {
@@ -39,7 +41,7 @@ export function GalleryAuthProvider({
         }}
       >
         <DeviceCollectionsProvider>
-          {children}
+          <WishlistProvider>{children}</WishlistProvider>
         </DeviceCollectionsProvider>
       </ClerkProvider>
     </AuthConfigurationContext.Provider>

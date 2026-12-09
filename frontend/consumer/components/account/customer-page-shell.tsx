@@ -7,7 +7,7 @@ import { SiteHeader } from "@/components/navigation/site-header";
 import { ToastProvider } from "@shared/components/toast";
 import styles from "./customer-page.module.css";
 
-export function CustomerPageShell({ title, eyebrow, intro, note, hideBreadcrumb, children }: { title: string; eyebrow: string; intro: string; note?: ReactNode; hideBreadcrumb?: boolean; children: ReactNode }) {
+export function CustomerPageShell({ title, eyebrow, intro, note, hideBreadcrumb, children }: { title: string; eyebrow?: string; intro: string; note?: ReactNode; hideBreadcrumb?: boolean; children: ReactNode }) {
   return (
     <ToastProvider>
       <SiteHeader />
@@ -16,7 +16,7 @@ export function CustomerPageShell({ title, eyebrow, intro, note, hideBreadcrumb,
           <div className="site-container">
             {hideBreadcrumb ? null : <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: title }]} />}
             <div className={styles.heroInner}>
-              <p className={styles.eyebrow}>{eyebrow}</p>
+              {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
               <h1 className="font-display">{title}</h1>
               <p>{intro}</p>
               {note ? <div className={styles.deviceNote}>{note}</div> : null}
