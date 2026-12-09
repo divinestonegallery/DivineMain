@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  Heart,
   LogOut,
   Menu,
   Search,
@@ -196,6 +197,9 @@ function NavbarActions({
         <Link ref={customizeButtonRef} href="/custom-murti" className={`${styles.navLink} ${styles.desktopOnlyAction}`}>
           <Sparkles aria-hidden="true" size={18} strokeWidth={1.6} />
           <span>Customize Your Moorti</span>
+        </Link>
+        <Link href="/wishlist" className={styles.headerAction} aria-label="Wishlist" title="Wishlist">
+          <Heart aria-hidden="true" size={21} strokeWidth={1.6} />
         </Link>
         <AccountControl className={`${styles.headerAction} ${styles.desktopOnlyAction}`} />
         <button

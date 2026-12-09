@@ -236,3 +236,20 @@ class ProductVariant(BaseModel):
 
     def __str__(self):
         return f"{self.product.name} — {self.name}"
+
+
+class WishlistItem(BaseModel):
+    customer = models.ForeignKey(
+        'accounts.User', related_name='wishlist_items', on_delete=models.CASCADE,
+    )
+    product = models.ForeignKey(
+        Product, related_name='wishlist_items', on_delete=models.CASCADE,
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=('customer', 'product'),
+                name='unique_wishlist_customer_product',
+            ),
+        ]

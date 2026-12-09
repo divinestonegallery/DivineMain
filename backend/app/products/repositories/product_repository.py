@@ -76,6 +76,10 @@ def _product_queryset(public=False):
 
 class ProductRepository:
     @staticmethod
+    def public_products():
+        return _product_queryset(public=True)
+
+    @staticmethod
     def get_admin_product_list(params):
         images = ProductImage.objects.select_related('image').order_by('display_order', 'id')
         queryset = Product.objects.prefetch_related(Prefetch('images', queryset=images))
@@ -127,7 +131,7 @@ class ProductRepository:
     @staticmethod
     def get_product_details_by_slug(slug):
         try:
-            product = _product_queryset(public=True).filter(slug=slug).first()
+            product = ProductRepository.public_products().filter(slug=slug).first()
             if not product:
                 return None, None
             return None, ProductDetailSerializer(product).data

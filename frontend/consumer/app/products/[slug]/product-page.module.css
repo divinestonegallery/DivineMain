@@ -454,6 +454,13 @@
   text-overflow: ellipsis;
 }
 
+.relatedMetaRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
 .relatedMeta {
   margin: 0.2rem 0 0;
   color: var(--ink-muted);

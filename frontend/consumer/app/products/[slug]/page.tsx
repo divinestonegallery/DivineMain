@@ -26,6 +26,7 @@ import type { CatalogItem } from "@/components/product/catalog-data";
 import { ProductActions } from "@/components/product/product-actions";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductPrice } from "@/components/product/product-price";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
 import { ProductDescription } from "./product-description";
 import styles from "./product-page.module.css";
 
@@ -283,7 +284,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
                   <div className={styles.relatedContent}>
                     <span className={styles.relatedCategory}>{item.category}</span>
                     <h3 className="font-display"><Link href={`/products/${item.slug}`}>{cleanProductName(item.name)}</Link></h3>
-                    <p className={styles.relatedMeta}>{item.height > 0 ? `${item.height}" · ` : ""}{item.material} · {item.finish}</p>
+                    <div className={styles.relatedMetaRow}>
+                      <p className={styles.relatedMeta}>{item.height > 0 ? `${item.height}" · ` : ""}{item.material} · {item.finish}</p>
+                      <WishlistButton slug={item.slug} name={item.name} />
+                    </div>
                     <ProductPrice price={item.price} compact fallback={priceFallback(item)} />
                   </div>
                 </article>

@@ -21,6 +21,7 @@ import { getPublicCatalogListing } from "@/api/catalog/repository";
 import type { ProductListResult } from "@/api/products";
 import type { CatalogItem } from "./catalog-data";
 import { ProductPrice } from "./product-price";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
 import styles from "./shop-catalog.module.css";
 
 type Filters = {
@@ -139,7 +140,10 @@ function ProductCard({ item, priority = false }: { item: CatalogItem; priority?:
 
       </div>
       <div className={styles.productInfo}>
-        <span>{item.category} · {item.deity}</span>
+        <div className={styles.productCategoryRow}>
+          <span>{item.category} · {item.deity}</span>
+          <WishlistButton slug={item.slug} name={item.name} />
+        </div>
         <h3 className="font-display"><Link href={`/products/${item.slug}`}>{item.name}</Link></h3>
         <p>{item.material} · {item.finish}</p>
         <ProductPrice price={item.price} compact fallback={fallback} />

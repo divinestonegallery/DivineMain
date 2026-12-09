@@ -56,7 +56,11 @@ export function AuthModal() {
         setIsOpen(true);
         setMode("login");
         setPendingPath(detail?.pendingPath ?? null);
-        setPrompt(detail?.reason === "custom-murti" ? "Please login or create an account to use Custom Moorti." : "");
+        const prompts: Record<string, string> = {
+          "custom-murti": "Please login or create an account to use Custom Moorti.",
+          wishlist: "Sign in or create an account to use your wishlist.",
+        };
+        setPrompt(prompts[detail?.reason ?? ""] ?? "");
         setError("");
         setSuccess("");
         setShowPassword(false);

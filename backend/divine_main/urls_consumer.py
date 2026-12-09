@@ -16,6 +16,7 @@ urlpatterns = [
     path('api/v1/contact', include('app.contactus.urls_customer')),
     path('api/v1/faqs', include('app.faq.urls_customer')),
     path('api/v1/application', include('app.applicationmodule.urls')),
+    path('api/v1/wishlist', include('app.products.urls_wishlist')),
     path('api/v1/orders', include('app.orders.urls_customer')),
 
     path('api/webhooks/accounts', include('app.accounts.urls_webhooks')),

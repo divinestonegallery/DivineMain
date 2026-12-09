@@ -632,12 +632,19 @@
   color: var(--danger);
 }
 
+.productCategoryRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
 .productInfo {
   min-width: 0;
   padding: 0.9rem 0.15rem 0;
 }
 
-.productInfo > span {
+.productCategoryRow > span {
   color: var(--gold-deep);
   font-size: 0.58rem;
   font-weight: 680;
@@ -830,7 +837,7 @@
     gap: 1.3rem 0.65rem;
   }
 
-  .productInfo > span {
+  .productCategoryRow > span {
     display: block;
     overflow: hidden;
     text-overflow: ellipsis;

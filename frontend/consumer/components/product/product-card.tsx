@@ -6,6 +6,7 @@ import type { BackendProductImage, ProductCard as ApiProductCard, ProductPrice a
 import { ProductPrice } from "./product-price";
 import { ProductRating } from "./product-rating";
 import { ProtectedImage } from "@/components/common/protected-image";
+import { WishlistButton } from "@/components/wishlist/wishlist-button";
 import styles from "./product.module.css";
 
 type ProductCardInput = Product | (ApiProductCard & {
@@ -125,13 +126,14 @@ export function ProductCard({ product, priority = false, href }: { product: Prod
         </div>
       </div>
       <div className={styles.productInfo}>
-        {meta.length ? (
+        <div className={styles.productMetaRow}>
           <div className={styles.productMeta}>
             {meta.map((item, index) => (
               <span key={`${item}-${index}`}>{item}</span>
             ))}
           </div>
-        ) : null}
+          {product.slug ? <WishlistButton slug={product.slug} name={name} /> : null}
+        </div>
         <Link className={styles.productName} href={productHref}>{name}</Link>
         {product.rating ? <ProductRating rating={product.rating} reviewCount={product.reviewCount} /> : null}
         <ProductPrice price={price} compact fallback={priceFallback(product)} />
